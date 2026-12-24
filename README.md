@@ -1,6 +1,6 @@
 # Reading Activity Tracker
 
-A project that tracks my Kindle reading activity using Python, SQL Server, and Power BI. Skip to the end to view screenshots of the Power BI dashboard.
+A project that tracks my Kindle reading activity using Python, SQL Server, and Power BI. Skip to the end to view screenshots of the Power BI report.
 
 ## Overview
 
