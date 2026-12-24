@@ -124,8 +124,16 @@ The following screenshots showcase the Power BI report, which tracks reading act
 
 ### Page 2: Monthly Summary
 
-![Reading Activity](screenshots/Page2.png)
+![Monthly Activity](screenshots/Page2.png)
 
 ### Page 3: Weekly Insights
 
-![Reading Insights](screenshots/Page3.png)
+![Weekly Insights](screenshots/Page3.png)
+
+### Page 4: Session Per Book
+
+![Session Per Book](screenshots/Page4.png)
+
+### Page 5: Drill-Through Functionality
+
+![Drill-Through](screenshots/DrillThroughDisplay.png)
