@@ -136,4 +136,6 @@ The following screenshots showcase the Power BI report, which tracks reading act
 
 ### Page 5: Drill-Through Functionality
 
+Demonstrates the use of Power BI drill-through to explore detailed reading activity for individual titles.
+
 ![Drill-Through](screenshots/DrillThroughDisplay.png)
