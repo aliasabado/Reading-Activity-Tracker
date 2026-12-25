@@ -23,16 +23,20 @@ def update_session_data(conn_str, full_session_path):
     new_session_data = new_session_data[new_session_data['total_reading_milliseconds'].notna()]
     new_session_data["total_reading_milliseconds"] = new_session_data["total_reading_milliseconds"].astype(int)
 
-    insert_query = f"""
+    insert_query = """
                     INSERT INTO [Kindle.reading-insights-sessions_with_adjustments] 
                     (ASIN, end_time, personal_document_id, product_name, reading_marketplace, start_time, total_reading_milliseconds, inserted_time)
                     VALUES (?, ?, ?, ?, ?, ?, ?, SYSDATETIME())
                     """
 
-    data = list(new_session_data.drop(columns=['start_time_dt']).itertuples(index=False, name=None))
-    cursor.fast_executemany = True
-    cursor.executemany(insert_query, data)
+    row_count = len(new_session_data)
+    if row_count > 0:
+        data = list(new_session_data.drop(columns=['start_time_dt']).itertuples(index=False, name=None))
+        cursor.fast_executemany = True
+        cursor.executemany(insert_query, data)
 
+    print(f"{row_count} entries inserted into Kindle.reading-insights-sessions_with_adjustments.")
+        
     conn.commit()
     cursor.close()
     conn.close()
@@ -41,29 +45,23 @@ def update_session_data(conn_str, full_session_path):
 def update_completed_titles(conn_str, full_titles_path):
 
     last_completed_query = """
-            SELECT TOP 1
-                product_name,
-                completed_date
-            FROM
-            (SELECT 
-                asin_date_and_content_type,
-                PARSENAME(REPLACE(asin_date_and_content_type, '_', '.'), 3) AS [asin],
-                PARSENAME(REPLACE(asin_date_and_content_type, '_', '.'), 2) AS [completed_date],
-                PARSENAME(REPLACE(asin_date_and_content_type, '_', '.'), 1) AS [type],
-                product_name
-            FROM [Kindle.UserUniqueTitlesCompleted]) a
-            ORDER BY completed_date desc
-            """
+                            SELECT MAX(completed_date)
+                            FROM (
+                                SELECT
+                                    PARSENAME(REPLACE(asin_date_and_content_type, '_', '.'), 2)
+                                    AS completed_date
+                                FROM [Kindle.UserUniqueTitlesCompleted]
+                            ) a
+                            """
     conn = pyodbc.connect(conn_str)
     cursor = conn.cursor()
 
     cursor.execute(last_completed_query)
-    last_book, last_completed_date = cursor.fetchone()
+    last_completed_date = cursor.fetchone()[0]
 
     completed_titles = pd.read_csv(full_titles_path)
     completed_titles['completed_date'] = completed_titles['asin_date_and_content_type'].str.split('_').str[1]
-    new_completed_titles = completed_titles[completed_titles['completed_date'] >= last_completed_date]
-    new_completed_titles = new_completed_titles[~((new_completed_titles['completed_date'] == last_completed_date) & (new_completed_titles['product_name'] == last_book))]
+    new_completed_titles = completed_titles[completed_titles['completed_date'] > last_completed_date]
 
     insert_book_query = """
                         INSERT INTO [Kindle.UserUniqueTitlesCompleted]
@@ -71,9 +69,13 @@ def update_completed_titles(conn_str, full_titles_path):
                         VALUES (?, ?, ?, SYSDATETIME())
                         """
 
-    data = list(new_completed_titles.drop(columns=['completed_date']).itertuples(index=False, name=None))
-    cursor.fast_executemany = True
-    cursor.executemany(insert_book_query, data)
+    row_count = len(new_completed_titles)
+    if row_count > 0:
+        data = list(new_completed_titles.drop(columns=['completed_date']).itertuples(index=False, name=None))
+        cursor.fast_executemany = True
+        cursor.executemany(insert_book_query, data)
+
+    print(f"{row_count} entries inserted into Kindle.UserUniqueTitlesCompleted.")
 
     conn.commit()
     cursor.close()
